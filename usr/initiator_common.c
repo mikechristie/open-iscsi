@@ -478,11 +478,12 @@ int iscsi_session_set_neg_params(struct iscsi_conn *conn)
 	return 0;
 }
 
-#define MAX_SESSION_PARAMS 20
+#define MAX_SESSION_PARAMS 21
 
 int iscsi_session_set_params(struct iscsi_conn *conn)
 {
 	struct iscsi_session *session = conn->session;
+	char chap_algs[VALUE_MAXVAL];
 	int i, rc;
 	struct connparam {
 		int param;
@@ -528,6 +529,11 @@ int iscsi_session_set_params(struct iscsi_conn *conn)
 		}, {
 			.param = ISCSI_PARAM_PASSWORD_IN,
 			.value = session->password_in,
+			.type = ISCSI_STRING,
+			.conn_only = 0,
+		}, {
+			.param = ISCSI_PARAM_CHAP_ALGS,
+			.value = chap_algs,
 			.type = ISCSI_STRING,
 			.conn_only = 0,
 		}, {
@@ -593,6 +599,7 @@ int iscsi_session_set_params(struct iscsi_conn *conn)
 		},
 	};
 
+	idbm_format_chap_algs(session, chap_algs, sizeof(chap_algs));
 	iscsi_session_init_params(session);
 
 	/* some llds will send nops internally */
